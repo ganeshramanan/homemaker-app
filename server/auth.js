@@ -108,6 +108,17 @@ authRouter.post("/logout", wrap(async (req, res) => {
 
 authRouter.get("/me", (req, res) => (req.user ? res.json({ user: publicUser(req.user) }) : res.status(401).json({ error: "Not signed in" })));
 
+// A user changes their own display name. The phone number (the login) is not editable here.
+authRouter.patch("/name", wrap(async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: "Please sign in" });
+  if (req.user.isDemo) return res.status(403).json({ error: "Demo accounts cannot change the name" });
+  const name = String(req.body.name || "").trim().replace(/\s+/g, " ").slice(0, 60);
+  if (!name) return res.status(400).json({ error: "Please enter your name" });
+  const u = await prisma.user.update({ where: { id: req.user.id }, data: { name } });
+  sessionCache.clear();
+  res.json({ user: publicUser(u) });
+}));
+
 // A user chooses which of their allowed sections to see. This is a display choice only; the admin's switch is what blocks access.
 authRouter.patch("/modules", wrap(async (req, res) => {
   if (!req.user) return res.status(401).json({ error: "Please sign in" });
