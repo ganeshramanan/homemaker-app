@@ -249,7 +249,7 @@ function Home({ t, lang, user, inv, list, cal, onGo, onQuick }) {
     : has("provisions") && total
       ? { label: t.heroToBuy, big: String(toBuy), sub: toBuy === 0 ? t.allDone : low.length ? fill(t.nLow, low.length) : t.toBuy }
       : null;
-  const firstName = (user.name || "").split(" ")[0];
+  const firstName = (user.name || "").trim();
   const shortcuts = [];
   if (has("provisions")) shortcuts.push({ k: "item", Icon: ShoppingBasket, label: t.qaItem });
   if (has("budget")) shortcuts.push({ k: "expense", Icon: ArrowUpRight, label: t.qaExpense }, { k: "income", Icon: ArrowDownLeft, label: t.qaIncome });
